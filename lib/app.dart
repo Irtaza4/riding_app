@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'theme/carvia_theme.dart';
 import 'viewmodels/car_rental_view_model.dart';
 import 'views/car_rental_shell.dart';
 
@@ -21,26 +23,18 @@ class _CarviaAppState extends State<CarviaApp> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF090707);
-    return MaterialApp(
-      title: 'Carvia',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF1E8E5),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: ink,
-          primary: ink,
-          surface: const Color(0xFFF1E8E5),
-        ),
-        fontFamily: 'Arial',
-        textTheme: const TextTheme(
-          bodyMedium: TextStyle(color: ink, fontSize: 14),
-          bodySmall: TextStyle(color: Color(0xFF777777), fontSize: 12),
-          titleLarge: TextStyle(color: ink, fontWeight: FontWeight.w700),
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
       ),
-      home: CarRentalShell(viewModel: _viewModel),
+      child: MaterialApp(
+        title: 'Carvia',
+        debugShowCheckedModeBanner: false,
+        theme: CarviaTheme.light,
+        home: CarRentalShell(viewModel: _viewModel),
+      ),
     );
   }
 }

@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/rental_car.dart';
+import '../../theme/carvia_theme.dart';
 
 class BookingConfirmationOverlay extends StatelessWidget {
   const BookingConfirmationOverlay({
     super.key,
     required this.visible,
     required this.car,
-    required this.onClose,
+    required this.onViewBooking,
+    required this.onDismiss,
   });
 
   final bool visible;
   final RentalCar car;
-  final VoidCallback onClose;
+  final VoidCallback onViewBooking;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -20,29 +24,32 @@ class BookingConfirmationOverlay extends StatelessWidget {
       ignoring: !visible,
       child: AnimatedOpacity(
         opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 240),
         curve: Curves.easeOut,
         child: Stack(
           children: [
-            const ModalBarrier(color: Color(0x88090707)),
+            GestureDetector(
+              onTap: onDismiss,
+              child: Container(color: CarviaColors.modalScrim),
+            ),
             Center(
               child: AnimatedScale(
-                scale: visible ? 1 : .88,
-                duration: const Duration(milliseconds: 360),
+                scale: visible ? 1.0 : 0.88,
+                duration: const Duration(milliseconds: 340),
                 curve: Curves.easeOutBack,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(22, 25, 22, 20),
+                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8F5F3),
-                      borderRadius: BorderRadius.circular(25),
+                      color: CarviaColors.surface,
+                      borderRadius: BorderRadius.circular(28),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x35000000),
-                          blurRadius: 30,
-                          offset: Offset(0, 12),
+                          color: Color(0x28000000),
+                          blurRadius: 34,
+                          offset: Offset(0, 14),
                         ),
                       ],
                     ),
@@ -50,69 +57,67 @@ class BookingConfirmationOverlay extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         TweenAnimationBuilder<double>(
-                          tween: Tween(begin: .4, end: visible ? 1 : .4),
-                          duration: const Duration(milliseconds: 460),
+                          tween: Tween(begin: 0.45, end: visible ? 1.0 : 0.45),
+                          duration: const Duration(milliseconds: 480),
                           curve: Curves.elasticOut,
                           builder: (context, value, child) =>
                               Transform.scale(scale: value, child: child),
                           child: Container(
-                            width: 51,
-                            height: 51,
+                            width: 56,
+                            height: 56,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF090707),
+                              color: CarviaColors.ink,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.check_rounded,
                               color: Colors.white,
-                              size: 27,
+                              size: 28,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 17),
+                        const SizedBox(height: 18),
                         const Text(
                           'Booking Confirmed',
                           style: TextStyle(
-                            fontSize: 21,
+                            color: CarviaColors.ink,
+                            fontSize: 20,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: -.4,
+                            letterSpacing: -0.4,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Your ${car.name} is reserved.',
+                          'Your ${car.name} is reserved.\nPickup: Nov 28, 10:00 AM',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF777777),
+                            color: CarviaColors.muted,
+                            fontSize: 13,
+                            height: 1.5,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Pickup · Nov 28, 10:00 AM',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF777777),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
                         SizedBox(
                           width: double.infinity,
-                          height: 48,
+                          height: 50,
                           child: FilledButton(
-                            onPressed: onClose,
+                            onPressed: () {
+                              HapticFeedback.lightImpact();
+                              onViewBooking();
+                            },
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF090707),
+                              backgroundColor: CarviaColors.ink,
                               foregroundColor: Colors.white,
+                              elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(25),
                               ),
                             ),
                             child: const Text(
                               'View booking',
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),

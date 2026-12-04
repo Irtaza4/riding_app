@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../models/rental_car.dart';
 import '../viewmodels/car_rental_view_model.dart';
 import 'screens/car_details_screen.dart';
 import 'screens/discover_screen.dart';
@@ -20,22 +19,22 @@ class CarRentalShell extends StatelessWidget {
       builder: (context, _) {
         final child = switch (viewModel.screen) {
           RentalScreen.hero => HeroScreen(
-            key: const ValueKey('hero'),
-            onBrowse: viewModel.openDiscover,
-          ),
+              key: const ValueKey('hero'),
+              onBrowse: viewModel.openDiscover,
+            ),
           RentalScreen.discover => DiscoverScreen(
-            key: const ValueKey('discover'),
-            viewModel: viewModel,
-          ),
+              key: const ValueKey('discover'),
+              viewModel: viewModel,
+            ),
           RentalScreen.details => CarDetailsScreen(
-            key: ValueKey('details-${viewModel.selectedCar.name}'),
-            car: viewModel.selectedCar,
-            period: viewModel.period,
-            isFavorite: viewModel.isFavorite(viewModel.selectedCar),
-            onBack: viewModel.goBack,
-            onFavorite: () => viewModel.toggleFavorite(viewModel.selectedCar),
-            onBook: viewModel.bookSelectedCar,
-          ),
+              key: ValueKey('details-${viewModel.selectedCar.id}'),
+              car: viewModel.selectedCar,
+              period: viewModel.period,
+              isFavorite: viewModel.isFavorite(viewModel.selectedCar),
+              onBack: viewModel.goBack,
+              onFavorite: () => viewModel.toggleFavorite(viewModel.selectedCar),
+              onBook: viewModel.bookSelectedCar,
+            ),
         };
 
         return Scaffold(
@@ -43,14 +42,14 @@ class CarRentalShell extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 480),
+                duration: const Duration(milliseconds: 420),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (child, animation) => FadeTransition(
                   opacity: animation,
                   child: SlideTransition(
                     position: Tween<Offset>(
-                      begin: const Offset(.065, 0),
+                      begin: const Offset(0.05, 0),
                       end: Offset.zero,
                     ).animate(animation),
                     child: child,
@@ -60,14 +59,18 @@ class CarRentalShell extends StatelessWidget {
               ),
               FilterOverlay(
                 visible: viewModel.filtersOpen,
-                selected: viewModel.filter,
+                selectedType: viewModel.vehicleTypeFilter,
+                selectedTransmission: viewModel.transmissionFilter,
                 onClose: viewModel.toggleFilters,
-                onChoose: viewModel.updateFilter,
+                onSelectType: viewModel.updateVehicleTypeFilter,
+                onSelectTransmission: viewModel.updateTransmissionFilter,
+                onReset: viewModel.resetFilters,
               ),
               BookingConfirmationOverlay(
                 visible: viewModel.bookingConfirmed,
                 car: viewModel.selectedCar,
-                onClose: viewModel.closeBooking,
+                onViewBooking: viewModel.viewBookingAfterConfirm,
+                onDismiss: viewModel.closeBookingModal,
               ),
             ],
           ),

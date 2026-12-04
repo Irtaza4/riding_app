@@ -1,301 +1,356 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import '../../models/rental_car.dart';
-import '../widgets/car_artwork.dart';
+import '../../theme/carvia_theme.dart';
+import '../widgets/car_drive_in.dart';
 
-class HeroScreen extends StatelessWidget {
+class HeroScreen extends StatefulWidget {
   const HeroScreen({super.key, required this.onBrowse});
 
   final VoidCallback onBrowse;
 
   @override
+  State<HeroScreen> createState() => _HeroScreenState();
+}
+
+class _HeroScreenState extends State<HeroScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _introController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1250),
+  )..forward();
+
+  double _sliderProgress = 0.0;
+
+  @override
+  void dispose() {
+    _introController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFDB1E1B),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.directions_car_filled_rounded,
-                    color: Colors.white,
-                    size: 21,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'CarVia',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.7,
-                  ),
-                ),
-                const Spacer(),
-                _roundAction(Icons.notifications_none_rounded),
-                const SizedBox(width: 9),
-                const CircleAvatar(
-                  radius: 19,
-                  backgroundColor: Color(0xFFD9BAAD),
-                  child: Icon(Icons.person, size: 20, color: Color(0xFF592119)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 28),
-            const Text(
-              'PREMIUM CAR RENTALS',
-              style: TextStyle(
-                color: Color(0xFF777777),
-                fontSize: 10,
-                letterSpacing: 1.45,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Perfect Ride',
-              style: TextStyle(
-                fontSize: 37,
-                height: 1.04,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -1.4,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Find the perfect car for every journey — fast, easy, and reliable.',
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                color: Color(0xFF777777),
-              ),
-            ),
-            const SizedBox(height: 15),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F5F3),
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      bottom: 78,
-                      child: CarArtwork(
-                        color: const Color(0xFFE9E5E1),
-                        hero: true,
-                      ),
+    final titleFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+    );
+    final subtitleFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.12, 0.58, curve: Curves.easeOut),
+    );
+    final buttonExpand = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.28, 0.95, curve: Curves.easeOutExpo),
+    );
+
+    return Scaffold(
+      backgroundColor: CarviaColors.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Top Luxury Display Headline
+              FadeTransition(
+                opacity: titleFade,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.18),
+                    end: Offset.zero,
+                  ).animate(titleFade),
+                  child: const Text(
+                    'Drive Your\nDream Car',
+                    style: TextStyle(
+                      color: CarviaColors.ink,
+                      fontSize: 38,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.3,
+                      height: 1.06,
                     ),
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 15,
-                      child: _SwipeBookingControl(onComplete: onBrowse),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FadeTransition(
+                opacity: subtitleFade,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.2),
+                    end: Offset.zero,
+                  ).animate(subtitleFade),
+                  child: const Text(
+                    'Rent luxury vehicles effortlessly without\nstress and hassle.',
+                    style: TextStyle(
+                      color: CarviaColors.muted,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w400,
+                      height: 1.45,
                     ),
-                    Positioned(
-                      left: 17,
-                      top: 15,
-                      child: Container(
+                  ),
+                ),
+              ),
+
+              // Center Transparent Car Cutout driving in cleanly from the right
+              Expanded(
+                child: Center(
+                  child: OverflowBox(
+                    maxWidth: MediaQuery.sizeOf(context).width * 1.18,
+                    child: SizedBox(
+                      width: MediaQuery.sizeOf(context).width * 1.08,
+                      child: CarDriveIn(
+                        assetPath: 'assets/images/hero_maybach.png',
+                        fit: BoxFit.contain,
+                        delay: const Duration(milliseconds: 120),
+                        duration: const Duration(milliseconds: 1150),
+                        slideDistance: 1.15,
+                        dragProgress: _sliderProgress,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .85),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.star_rounded,
-                              color: Color(0xFFDB1E1B),
-                              size: 14,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Premium collection',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
+                          horizontal: 12,
+                          vertical: 16,
                         ),
                       ),
                     ),
-                    Positioned(
-                      right: 17,
-                      top: 15,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: .85),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          'From ${featuredCar.pricePerDay} /day',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 15),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _PageDot(active: true),
-                SizedBox(width: 5),
-                _PageDot(active: false),
-                SizedBox(width: 5),
-                _PageDot(active: false),
-              ],
-            ),
-            const SizedBox(height: 4),
-          ],
+
+              // Bottom Expanding Slide-to-Start Pill
+              AnimatedBuilder(
+                animation: buttonExpand,
+                builder: (context, _) {
+                  return _SlideToStartPill(
+                    label: 'Explore luxury cars',
+                    expandProgress: buttonExpand.value,
+                    onProgressChanged: (progress) {
+                      setState(() => _sliderProgress = progress);
+                    },
+                    onComplete: widget.onBrowse,
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
-
-  Widget _roundAction(IconData icon) => Container(
-    width: 38,
-    height: 38,
-    decoration: const BoxDecoration(
-      color: Colors.white,
-      shape: BoxShape.circle,
-    ),
-    child: Icon(icon, size: 19),
-  );
 }
 
-class _PageDot extends StatelessWidget {
-  const _PageDot({required this.active});
-  final bool active;
+class _SlideToStartPill extends StatefulWidget {
+  const _SlideToStartPill({
+    required this.label,
+    required this.expandProgress,
+    required this.onProgressChanged,
+    required this.onComplete,
+  });
 
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 240),
-    width: active ? 20 : 5,
-    height: 5,
-    decoration: BoxDecoration(
-      color: active ? const Color(0xFF090707) : const Color(0xFFCDC4C0),
-      borderRadius: BorderRadius.circular(8),
-    ),
-  );
-}
-
-class _SwipeBookingControl extends StatefulWidget {
-  const _SwipeBookingControl({required this.onComplete});
+  final String label;
+  final double expandProgress;
+  final ValueChanged<double> onProgressChanged;
   final VoidCallback onComplete;
 
   @override
-  State<_SwipeBookingControl> createState() => _SwipeBookingControlState();
+  State<_SlideToStartPill> createState() => _SlideToStartPillState();
 }
 
-class _SwipeBookingControlState extends State<_SwipeBookingControl> {
-  double _drag = 0;
+class _SlideToStartPillState extends State<_SlideToStartPill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _chevronController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat();
+
+  double _drag = 0.0;
   bool _completed = false;
 
-  void _finish() {
+  @override
+  void dispose() {
+    _chevronController.dispose();
+    super.dispose();
+  }
+
+  void _complete() {
     if (_completed) return;
+    HapticFeedback.mediumImpact();
     setState(() {
       _completed = true;
-      _drag = 1;
+      _drag = 1.0;
     });
-    Future<void>.delayed(const Duration(milliseconds: 170), widget.onComplete);
+    widget.onProgressChanged(1.0);
+    Future<void>.delayed(const Duration(milliseconds: 180), widget.onComplete);
   }
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const inset = 5.0;
-        const knob = 48.0;
-        final maxDrag = constraints.maxWidth - knob - inset * 2;
-        final drag = _drag * maxDrag;
-        return GestureDetector(
-          onTap: _finish,
-          onHorizontalDragUpdate: (details) => setState(
-            () => _drag = (_drag + details.delta.dx / maxDrag).clamp(0, 1),
-          ),
-          onHorizontalDragEnd: (_) =>
-              _drag > .62 ? _finish() : setState(() => _drag = 0),
-          child: Container(
-            height: 58,
-            decoration: BoxDecoration(
-              color: const Color(0xFF090707),
-              borderRadius: BorderRadius.circular(30),
+    return SizedBox(
+      width: double.infinity,
+      height: 60,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const inset = 7.0;
+          const knobSize = 46.0;
+          const minPillWidth = 60.0;
+          final fullWidth = constraints.maxWidth;
+          final currentWidth =
+              lerpDouble(
+                minPillWidth,
+                fullWidth,
+                widget.expandProgress.clamp(0.0, 1.0),
+              ) ??
+              fullWidth;
+
+          // Fade label & chevrons in smoothly once the pill has expanded past 55%
+          final contentReveal = ((widget.expandProgress - 0.5) / 0.5).clamp(
+            0.0,
+            1.0,
+          );
+
+          final maxDrag = (fullWidth - knobSize - inset * 2).clamp(
+            1.0,
+            double.infinity,
+          );
+          final dragPx = _drag * maxDrag;
+
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: _complete,
+              onHorizontalDragUpdate: (details) {
+                if (_completed || widget.expandProgress < 0.9) return;
+                final next = (_drag + details.delta.dx / maxDrag).clamp(
+                  0.0,
+                  1.0,
+                );
+                setState(() => _drag = next);
+                widget.onProgressChanged(next);
+              },
+              onHorizontalDragEnd: (_) {
+                if (_completed || widget.expandProgress < 0.9) return;
+                if (_drag > 0.55) {
+                  _complete();
+                } else {
+                  setState(() => _drag = 0.0);
+                  widget.onProgressChanged(0.0);
+                }
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  width: currentWidth,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: CarviaColors.ink,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: CarviaTheme.navShadow,
+                  ),
+                  child: OverflowBox(
+                    minWidth: fullWidth,
+                    maxWidth: fullWidth,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: fullWidth,
+                      height: 60,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Center label fades in after expansion & fades out on drag
+                          Opacity(
+                            opacity:
+                                (contentReveal * (1 - (_drag * 1.45))).clamp(
+                                  0.0,
+                                  1.0,
+                                ),
+                            child: Text(
+                              widget.label,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ),
+
+                          // Shimmering triple chevrons >>> on the right
+                          Positioned(
+                            right: 20,
+                            child: Opacity(
+                              opacity:
+                                  (contentReveal * (1 - (_drag * 1.8))).clamp(
+                                    0.0,
+                                    1.0,
+                                  ),
+                              child: AnimatedBuilder(
+                                animation: _chevronController,
+                                builder: (context, _) {
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(3, (index) {
+                                      final phase =
+                                          (_chevronController.value -
+                                              index * 0.22) %
+                                          1.0;
+                                      final alpha =
+                                          0.25 +
+                                          0.65 *
+                                              (phase < 0.5
+                                                  ? phase * 2
+                                                  : (1 - phase) * 2);
+                                      return Padding(
+                                        padding: const EdgeInsets.only(left: 1),
+                                        child: Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 17,
+                                          color: Colors.white.withValues(
+                                            alpha: alpha,
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+
+                          // Draggable circular thumb
+                          AnimatedPositioned(
+                            duration: _completed
+                                ? const Duration(milliseconds: 160)
+                                : Duration.zero,
+                            curve: Curves.easeOutCubic,
+                            left: inset + dragPx,
+                            top: inset,
+                            bottom: inset,
+                            child: Container(
+                              width: knobSize,
+                              height: knobSize,
+                              decoration: const BoxDecoration(
+                                color: CarviaColors.inkAccent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.chevron_right_rounded,
+                                color: Colors.white,
+                                size: 24,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Center(
-                  child: Text(
-                    'Book this Ferrari',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: inset + drag,
-                  top: inset,
-                  bottom: inset,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: knob,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF686B73),
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    child: const Icon(
-                      Icons.chevron_right_rounded,
-                      color: Colors.white,
-                      size: 25,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 18,
-                  child: Opacity(
-                    opacity: (1 - _drag).clamp(0, 1),
-                    child: const Icon(
-                      Icons.keyboard_double_arrow_right_rounded,
-                      size: 21,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

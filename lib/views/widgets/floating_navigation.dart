@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../theme/carvia_theme.dart';
 import '../../viewmodels/car_rental_view_model.dart';
 
 class FloatingNavigation extends StatelessWidget {
@@ -8,62 +10,74 @@ class FloatingNavigation extends StatelessWidget {
     required this.selected,
     required this.onSelect,
   });
+
   final RentalTab selected;
   final ValueChanged<RentalTab> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    const items = <(RentalTab, IconData, String)>[
-      (RentalTab.cars, Icons.directions_car_filled_outlined, 'Cars'),
-      (RentalTab.saved, Icons.favorite_border_rounded, 'Saved'),
-      (RentalTab.bookings, Icons.calendar_month_outlined, 'Bookings'),
-      (RentalTab.profile, Icons.person_outline_rounded, 'Profile'),
+    const items = <(RentalTab, IconData, IconData)>[
+      (
+        RentalTab.cars,
+        Icons.directions_car_filled_outlined,
+        Icons.directions_car_filled_rounded,
+      ),
+      (
+        RentalTab.saved,
+        Icons.favorite_border_rounded,
+        Icons.favorite_rounded,
+      ),
+      (
+        RentalTab.bookings,
+        Icons.calendar_today_outlined,
+        Icons.calendar_today_rounded,
+      ),
+      (
+        RentalTab.profile,
+        Icons.person_outline_rounded,
+        Icons.person_rounded,
+      ),
     ];
+
     return Center(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+        height: 60,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         decoration: BoxDecoration(
-          color: const Color(0xFF090707),
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x26090707),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
+          color: CarviaColors.navPill,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: CarviaTheme.navShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: items.map((item) {
             final active = selected == item.$1;
-            return GestureDetector(
-              onTap: () => onSelect(item.$1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 230),
-                curve: Curves.easeOutCubic,
-                width: active ? 67 : 49,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: active ? const Color(0xFF35363B) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(item.$2, size: 17, color: Colors.white),
-                    if (active) ...[
-                      const SizedBox(width: 5),
-                      Text(
-                        item.$3,
-                        style: const TextStyle(
-                          fontSize: 9,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ],
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onSelect(item.$1);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: active ? CarviaColors.inkAccent : Colors.transparent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: AnimatedScale(
+                    scale: active ? 1.05 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      active ? item.$3 : item.$2,
+                      size: 21,
+                      color: active ? Colors.white : const Color(0xFF9E9E9E),
+                    ),
+                  ),
                 ),
               ),
             );

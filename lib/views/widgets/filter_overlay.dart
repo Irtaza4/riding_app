@@ -1,137 +1,202 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../theme/carvia_theme.dart';
 
 class FilterOverlay extends StatelessWidget {
   const FilterOverlay({
     super.key,
     required this.visible,
-    required this.selected,
+    required this.selectedType,
+    required this.selectedTransmission,
     required this.onClose,
-    required this.onChoose,
+    required this.onSelectType,
+    required this.onSelectTransmission,
+    required this.onReset,
   });
+
   final bool visible;
-  final String selected;
+  final String selectedType;
+  final String selectedTransmission;
   final VoidCallback onClose;
-  final ValueChanged<String> onChoose;
+  final ValueChanged<String> onSelectType;
+  final ValueChanged<String> onSelectTransmission;
+  final VoidCallback onReset;
 
   @override
   Widget build(BuildContext context) {
-    final options = ['Automatic', 'Manual', 'Sports car', 'Luxury', 'SUV'];
+    const types = ['All', 'Supercar', 'Sports', 'Luxury'];
+    const transmissions = ['Automatic', 'Manual'];
+
     return IgnorePointer(
       ignoring: !visible,
-      child: Stack(
-        children: [
-          GestureDetector(
-            onTap: onClose,
-            child: AnimatedOpacity(
-              opacity: visible ? .42 : 0,
-              duration: const Duration(milliseconds: 220),
-              child: const ColoredBox(color: Colors.black),
+      child: AnimatedOpacity(
+        opacity: visible ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        child: Stack(
+          children: [
+            GestureDetector(
+              onTap: onClose,
+              child: Container(color: CarviaColors.modalScrim),
             ),
-          ),
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 360),
-            curve: Curves.easeOutCubic,
-            left: 10,
-            right: 10,
-            bottom: visible ? 9 : -390,
-            child: SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(19, 13, 19, 20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F4F2),
-                  borderRadius: BorderRadius.circular(25),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x25000000),
-                      blurRadius: 24,
-                      offset: Offset(0, -5),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: AnimatedSlide(
+                offset: visible ? Offset.zero : const Offset(0, 1),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 34),
+                  decoration: const BoxDecoration(
+                    color: CarviaColors.surface,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(28),
                     ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFCEC6C1),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    Row(
-                      children: [
-                        const Text(
-                          'Filters',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: CarviaColors.border,
+                            borderRadius: BorderRadius.circular(4),
                           ),
                         ),
-                        const Spacer(),
-                        IconButton(
-                          onPressed: onClose,
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ],
-                    ),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Transmission & vehicle type',
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        children: [
+                          const Text(
+                            'Filter vehicles',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: CarviaColors.ink,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              onReset();
+                            },
+                            child: const Text(
+                              'Reset',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: CarviaColors.muted,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Vehicle type',
                         style: TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF777777),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: CarviaColors.subtle,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: options.map((option) {
-                        final active = selected == option;
-                        return ChoiceChip(
-                          label: Text(option),
-                          selected: active,
-                          onSelected: (_) => onChoose(option),
-                          selectedColor: const Color(0xFF090707),
-                          backgroundColor: Colors.white,
-                          labelStyle: TextStyle(
-                            color: active
-                                ? Colors.white
-                                : const Color(0xFF090707),
-                            fontSize: 11,
-                          ),
-                          side: BorderSide.none,
-                          showCheckmark: false,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 11),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 45,
-                      child: FilledButton(
-                        onPressed: onClose,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF090707),
-                          foregroundColor: Colors.white,
-                        ),
-                        child: const Text('Show cars'),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: types.map((type) {
+                          final active =
+                              (type == 'All' &&
+                                  (selectedType == 'Vehicle type' ||
+                                      selectedType == 'All')) ||
+                              selectedType == type;
+                          return _FilterPill(
+                            label: type,
+                            active: active,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onSelectType(
+                                type == 'All' ? 'Vehicle type' : type,
+                              );
+                            },
+                          );
+                        }).toList(),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Transmission',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: CarviaColors.subtle,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        children: transmissions.map((item) {
+                          final active = selectedTransmission == item;
+                          return _FilterPill(
+                            label: item,
+                            active: active,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onSelectTransmission(item);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? CarviaColors.ink : CarviaColors.studioBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: active ? CarviaColors.ink : CarviaColors.border,
           ),
-        ],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: active ? Colors.white : CarviaColors.ink,
+          ),
+        ),
       ),
     );
   }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/rental_car.dart';
-import '../widgets/car_artwork.dart';
+import '../../theme/carvia_theme.dart';
+import '../widgets/car_drive_in.dart';
 
-class CarDetailsScreen extends StatelessWidget {
+class CarDetailsScreen extends StatefulWidget {
   const CarDetailsScreen({
     super.key,
     required this.car,
@@ -22,420 +24,541 @@ class CarDetailsScreen extends StatelessWidget {
   final VoidCallback onBook;
 
   @override
+  State<CarDetailsScreen> createState() => _CarDetailsScreenState();
+}
+
+class _CarDetailsScreenState extends State<CarDetailsScreen>
+    with SingleTickerProviderStateMixin {
+  late final PageController _pageController = PageController();
+  late final AnimationController _specsController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  )..forward();
+
+  int _currentSlide = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _specsController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(17, 10, 17, 18),
-              children: [
-                Row(
-                  children: [
-                    _roundButton(Icons.arrow_back_rounded, onBack),
-                    const Spacer(),
-                    const Text(
-                      'Car details',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+    final car = widget.car;
+    final period = widget.period;
+
+    return Scaffold(
+      backgroundColor: CarviaColors.canvas,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                children: [
+                  // Top Hero Image Card (#FFFFFF, borderRadius 24)
+                  Container(
+                    height: 268,
+                    decoration: BoxDecoration(
+                      color: CarviaColors.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: CarviaTheme.cardShadow,
                     ),
-                    const Spacer(),
-                    _roundButton(Icons.share_outlined, () {}),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  height: 240,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8F4F2),
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 320),
-                          child: CarArtwork(
-                            key: ValueKey(car.name),
-                            color: Color(car.colorValue),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 10,
-                        top: 10,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: .9),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
+                    clipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      children: [
+                        // Swipeable 3-angle studio carousel
+                        Positioned.fill(
+                          child: PageView(
+                            controller: _pageController,
+                            onPageChanged: (index) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _currentSlide = index);
+                            },
                             children: [
-                              const Icon(
-                                Icons.directions_walk_rounded,
-                                size: 14,
+                              // Slide 1: Full studio 3/4 view with car drive-in entrance
+                              Container(
+                                color: CarviaColors.studioBg,
+                                child: CarDriveIn(
+                                  assetPath: car.imageAsset,
+                                  fit: BoxFit.contain,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    18,
+                                    44,
+                                    18,
+                                    28,
+                                  ),
+                                  duration: const Duration(milliseconds: 950),
+                                  slideDistance: 0.78,
+                                ),
                               ),
-                              const SizedBox(width: 5),
-                              Text(
-                                car.distance,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
+                              // Slide 2: Dramatic front fascia & wheel detail zoom
+                              Container(
+                                color: CarviaColors.studioBg,
+                                child: ClipRect(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      18,
+                                      44,
+                                      18,
+                                      28,
+                                    ),
+                                    child: Transform.scale(
+                                      scale: 1.48,
+                                      alignment: const Alignment(-0.55, 0.25),
+                                      child: Image.asset(
+                                        car.imageAsset,
+                                        fit: BoxFit.contain,
+                                        filterQuality: FilterQuality.high,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              // Slide 3: Rear quarter & silhouette highlight
+                              Container(
+                                color: CarviaColors.studioBg,
+                                child: ClipRect(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      18,
+                                      44,
+                                      18,
+                                      28,
+                                    ),
+                                    child: Transform.scale(
+                                      scale: 1.38,
+                                      alignment: const Alignment(0.6, 0.15),
+                                      child: Image.asset(
+                                        car.imageAsset,
+                                        fit: BoxFit.contain,
+                                        filterQuality: FilterQuality.high,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      Positioned(
-                        right: 10,
-                        top: 10,
-                        child: Material(
-                          color: Colors.white,
-                          shape: const CircleBorder(),
-                          child: InkWell(
-                            onTap: onFavorite,
-                            customBorder: const CircleBorder(),
-                            child: SizedBox(
-                              width: 38,
-                              height: 38,
+
+                        // Top-left Back Circle Button
+                        Positioned(
+                          left: 14,
+                          top: 14,
+                          child: _OverlayCircleButton(
+                            icon: Icons.chevron_left_rounded,
+                            iconSize: 22,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              widget.onBack();
+                            },
+                          ),
+                        ),
+
+                        // Top-right Favorite Circle Button
+                        Positioned(
+                          right: 14,
+                          top: 14,
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              widget.onFavorite();
+                            },
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: const BoxDecoration(
+                                color: CarviaColors.surface,
+                                shape: BoxShape.circle,
+                                boxShadow: CarviaTheme.subtleButtonShadow,
+                              ),
                               child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 180),
+                                duration: const Duration(milliseconds: 200),
+                                transitionBuilder: (child, anim) =>
+                                    ScaleTransition(scale: anim, child: child),
                                 child: Icon(
-                                  isFavorite
+                                  widget.isFavorite
                                       ? Icons.favorite_rounded
                                       : Icons.favorite_border_rounded,
-                                  key: ValueKey(isFavorite),
-                                  color: isFavorite
-                                      ? const Color(0xFFE9695F)
-                                      : const Color(0xFF777777),
+                                  key: ValueKey(widget.isFavorite),
                                   size: 19,
+                                  color: widget.isFavorite
+                                      ? CarviaColors.heartActive
+                                      : CarviaColors.ink,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      const Positioned(
-                        bottom: 10,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _GalleryDot(active: true),
-                            SizedBox(width: 4),
-                            _GalleryDot(active: false),
-                            SizedBox(width: 4),
-                            _GalleryDot(active: false),
-                          ],
-                        ),
-                      ),
-                      Positioned(
-                        right: 10,
-                        bottom: 10,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.fullscreen_rounded, size: 17),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 15),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            car.name,
-                            style: const TextStyle(
-                              fontSize: 23,
-                              height: 1.05,
-                              letterSpacing: -.65,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          Row(
-                            children: [
-                              Icon(
-                                car.available
-                                    ? Icons.check_circle_rounded
-                                    : Icons.circle,
-                                size: 7,
-                                color: car.available
-                                    ? const Color(0xFF557D52)
-                                    : const Color(0xFF777777),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                car.available
-                                    ? 'Available now'
-                                    : 'Currently rented',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Color(0xFF777777),
+
+                        // Bottom-center Carousel Indicator (black pill + grey dots)
+                        Positioned(
+                          bottom: 14,
+                          left: 0,
+                          right: 0,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(3, (index) {
+                              final active = _currentSlide == index;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOutCubic,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: Color(0xFFE0A64B),
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                car.rating.toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
+                                width: active ? 18 : 5,
+                                height: 4.5,
+                                decoration: BoxDecoration(
+                                  color: active
+                                      ? CarviaColors.ink
+                                      : const Color(0xFFD0D0D0),
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${car.priceFor(period)} /${_periodName(period)}',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _periodHint(period),
-                          style: const TextStyle(
-                            fontSize: 9,
-                            color: Color(0xFF777777),
+                              );
+                            }),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Plan a future rental. Availability is checked for your selected dates.',
-                  style: TextStyle(
-                    fontSize: 10,
-                    height: 1.4,
-                    color: Color(0xFF777777),
                   ),
-                ),
-                const SizedBox(height: 16),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 9,
-                  crossAxisSpacing: 9,
-                  childAspectRatio: 1.35,
-                  children: [
-                    _SpecCard(
-                      icon: Icons.settings_outlined,
-                      label: 'Transmission',
-                      value: car.transmission,
+
+                  const SizedBox(height: 20),
+
+                  // Vehicle Title, Status, Rating & Price
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          car.name,
+                          style: const TextStyle(
+                            color: CarviaColors.ink,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: car.available
+                                    ? const Color(0xFF34A853)
+                                    : CarviaColors.subtle,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              car.available
+                                  ? 'Available now'
+                                  : 'Currently rented',
+                              style: const TextStyle(
+                                color: CarviaColors.muted,
+                                fontSize: 12.5,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Icon(
+                              Icons.star_rounded,
+                              size: 16,
+                              color: CarviaColors.starGold,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              car.rating.toStringAsFixed(1),
+                              style: const TextStyle(
+                                color: CarviaColors.ink,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Spacer(),
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: car.priceFor(period),
+                                    style: const TextStyle(
+                                      color: CarviaColors.ink,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.4,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ' ${car.periodSuffix(period)}',
+                                    style: const TextStyle(
+                                      color: CarviaColors.subtle,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Plan a future rental. Availability is checked for your selected dates.',
+                          style: TextStyle(
+                            color: CarviaColors.muted,
+                            fontSize: 13,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ),
-                    _SpecCard(
-                      icon: Icons.local_gas_station_outlined,
-                      label: 'Fuel type',
-                      value: car.fuelType,
-                    ),
-                    _SpecCard(
-                      icon: Icons.speed_outlined,
-                      label: 'Mileage',
-                      value: car.mileage,
-                    ),
-                    _SpecCard(
-                      icon: Icons.event_seat_outlined,
-                      label: 'Seats',
-                      value: '${car.seats} passengers',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 17),
-                const Text(
-                  'About this car',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Experience exceptional performance and refined comfort. Your rental includes flexible pickup and support throughout your trip.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.55,
-                    color: Color(0xFF777777),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(17, 8, 17, 15),
-            child: _BookButton(label: 'Book this ${car.make}', onTap: onBook),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
-class _SpecCard extends StatelessWidget {
-  const _SpecCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-  final IconData icon;
-  final String label;
-  final String value;
+                  const SizedBox(height: 20),
 
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8F4F2),
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 31,
-          height: 31,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 16),
-        ),
-        const Spacer(),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Color(0xFF777777)),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-      ],
-    ),
-  );
-}
-
-class _GalleryDot extends StatelessWidget {
-  const _GalleryDot({required this.active});
-  final bool active;
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 180),
-    width: active ? 13 : 4,
-    height: 4,
-    decoration: BoxDecoration(
-      color: active ? const Color(0xFF090707) : const Color(0xFFB9B1AD),
-      borderRadius: BorderRadius.circular(6),
-    ),
-  );
-}
-
-class _BookButton extends StatefulWidget {
-  const _BookButton({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  State<_BookButton> createState() => _BookButtonState();
-}
-
-class _BookButtonState extends State<_BookButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTapDown: (_) => setState(() => _pressed = true),
-    onTapCancel: () => setState(() => _pressed = false),
-    onTapUp: (_) {
-      setState(() => _pressed = false);
-      widget.onTap();
-    },
-    child: AnimatedScale(
-      scale: _pressed ? .98 : 1,
-      duration: const Duration(milliseconds: 130),
-      child: Container(
-        height: 58,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: const Color(0xFF090707),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                  // 2x2 Specifications Grid with staggered spring entrance
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.24,
+                    children: [
+                      _AnimatedSpecCard(
+                        controller: _specsController,
+                        intervalStart: 0.0,
+                        icon: Icons.settings_outlined,
+                        label: 'Transmission',
+                        value: car.transmission,
+                      ),
+                      _AnimatedSpecCard(
+                        controller: _specsController,
+                        intervalStart: 0.12,
+                        icon: Icons.local_gas_station_outlined,
+                        label: 'Fuel type',
+                        value: car.fuelType,
+                      ),
+                      _AnimatedSpecCard(
+                        controller: _specsController,
+                        intervalStart: 0.24,
+                        icon: Icons.speed_rounded,
+                        label: 'Top Speed',
+                        value: car.topSpeed,
+                      ),
+                      _AnimatedSpecCard(
+                        controller: _specsController,
+                        intervalStart: 0.36,
+                        icon: Icons.event_seat_outlined,
+                        label: 'Seats',
+                        value: '${car.seats} Seats',
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: Color(0xFF35363B),
-              child: Icon(
-                Icons.north_east_rounded,
-                color: Colors.white,
-                size: 19,
+
+            // Sticky Bottom CTA Button (#111111, height 58, borderRadius 30)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: _BookPillButton(
+                label: 'Book this ${car.ctaName}',
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  widget.onBook();
+                },
               ),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-Widget _roundButton(IconData icon, VoidCallback onTap) => Material(
-  color: Colors.white,
-  shape: const CircleBorder(),
-  child: InkWell(
-    onTap: onTap,
-    customBorder: const CircleBorder(),
-    child: SizedBox(width: 36, height: 36, child: Icon(icon, size: 18)),
-  ),
-);
+class _AnimatedSpecCard extends StatelessWidget {
+  const _AnimatedSpecCard({
+    required this.controller,
+    required this.intervalStart,
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
-String _periodName(RentalPeriod period) => switch (period) {
-  RentalPeriod.daily => 'day',
-  RentalPeriod.weekly => 'week',
-  RentalPeriod.monthly => 'month',
-};
-String _periodHint(RentalPeriod period) => switch (period) {
-  RentalPeriod.daily => 'per day',
-  RentalPeriod.weekly => 'per week',
-  RentalPeriod.monthly => 'per month',
-};
+  final AnimationController controller;
+  final double intervalStart;
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final anim = CurvedAnimation(
+      parent: controller,
+      curve: Interval(
+        intervalStart,
+        (intervalStart + 0.55).clamp(0.0, 1.0),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+
+    return FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.14),
+          end: Offset.zero,
+        ).animate(anim),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: CarviaColors.surface,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: CarviaTheme.cardShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: CarviaColors.studioBg,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: const Color(0xFF555555),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: CarviaColors.subtle,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: CarviaColors.ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OverlayCircleButton extends StatelessWidget {
+  const _OverlayCircleButton({
+    required this.icon,
+    required this.onTap,
+    this.iconSize = 20,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: const BoxDecoration(
+          color: CarviaColors.surface,
+          shape: BoxShape.circle,
+          boxShadow: CarviaTheme.subtleButtonShadow,
+        ),
+        child: Icon(icon, size: iconSize, color: CarviaColors.ink),
+      ),
+    );
+  }
+}
+
+class _BookPillButton extends StatefulWidget {
+  const _BookPillButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_BookPillButton> createState() => _BookPillButtonState();
+}
+
+class _BookPillButtonState extends State<_BookPillButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.975 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: Container(
+          height: 58,
+          padding: const EdgeInsets.only(left: 24, right: 7),
+          decoration: BoxDecoration(
+            color: CarviaColors.ink,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: CarviaTheme.navShadow,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: CarviaColors.inkAccent,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.north_east_rounded,
+                  color: Colors.white,
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
