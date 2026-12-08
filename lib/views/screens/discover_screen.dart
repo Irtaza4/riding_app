@@ -6,11 +6,19 @@ import '../../theme/carvia_theme.dart';
 import '../../viewmodels/car_rental_view_model.dart';
 import '../widgets/car_drive_in.dart';
 import '../widgets/floating_navigation.dart';
+import '../widgets/frosted_surface.dart';
 
 class DiscoverScreen extends StatefulWidget {
-  const DiscoverScreen({super.key, required this.viewModel});
+  const DiscoverScreen({
+    super.key,
+    required this.viewModel,
+    required this.onOpenCarDetails,
+    required this.onOpenDigitalKey,
+  });
 
   final CarRentalViewModel viewModel;
+  final ValueChanged<RentalCar> onOpenCarDetails;
+  final ValueChanged<RentalCar> onOpenDigitalKey;
 
   @override
   State<DiscoverScreen> createState() => _DiscoverScreenState();
@@ -68,27 +76,74 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
       children: [
-        Text(
-          isSavedView ? 'Saved Cars' : 'Available Cars',
-          style: const TextStyle(
-            color: CarviaColors.ink,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.6,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          isSavedView
-              ? '${cars.length} favorite ${cars.length == 1 ? 'vehicle' : 'vehicles'} saved'
-              : '56 vehicles available for rent',
-          style: const TextStyle(
-            color: CarviaColors.muted,
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isSavedView ? 'Saved Cars' : 'Available Cars',
+                    style: const TextStyle(
+                      color: CarviaColors.ink,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    isSavedView
+                        ? '${cars.length} favorite ${cars.length == 1 ? 'vehicle' : 'vehicles'} saved'
+                        : '56 vehicles available for rent',
+                    style: const TextStyle(
+                      color: CarviaColors.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (!isSavedView)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: CarviaColors.ink,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: CarviaColors.champagne.withValues(alpha: 0.5),
+                    width: 0.6,
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 12,
+                      color: CarviaColors.champagneLight,
+                    ),
+                    SizedBox(width: 4),
+                    Text(
+                      'VIP',
+                      style: TextStyle(
+                        color: CarviaColors.champagneLight,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
         const SizedBox(height: 16),
 
@@ -102,7 +157,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 decoration: BoxDecoration(
                   color: CarviaColors.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: CarviaColors.border),
+                  border: Border.all(
+                    color: CarviaColors.hairlineLight,
+                    width: 0.75,
+                  ),
+                  boxShadow: CarviaTheme.cardShadow,
                 ),
                 child: Row(
                   children: [
@@ -163,7 +222,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 decoration: BoxDecoration(
                   color: CarviaColors.surface,
                   shape: BoxShape.circle,
-                  border: Border.all(color: CarviaColors.border),
+                  border: Border.all(
+                    color: CarviaColors.hairlineLight,
+                    width: 0.75,
+                  ),
+                  boxShadow: CarviaTheme.cardShadow,
                 ),
                 child: const Icon(
                   Icons.tune_rounded,
@@ -196,7 +259,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     vm.selectPeriod(period);
                   },
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
+                    duration: const Duration(milliseconds: 240),
                     curve: Curves.easeOutCubic,
                     height: 40,
                     alignment: Alignment.center,
@@ -204,7 +267,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       color: active ? CarviaColors.ink : CarviaColors.surface,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: active ? CarviaColors.ink : CarviaColors.border,
+                        color: active
+                            ? CarviaColors.champagne.withValues(alpha: 0.35)
+                            : CarviaColors.hairlineLight,
+                        width: 0.75,
                       ),
                     ),
                     child: Text(
@@ -212,7 +278,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       style: TextStyle(
                         color: active ? Colors.white : CarviaColors.muted,
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -281,7 +347,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             },
             onOpen: () {
               HapticFeedback.selectionClick();
-              vm.openDetails(primaryCar);
+              widget.onOpenCarDetails(primaryCar);
             },
           ),
 
@@ -350,7 +416,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   },
                   onOpen: () {
                     HapticFeedback.selectionClick();
-                    vm.openDetails(car);
+                    widget.onOpenCarDetails(car);
                   },
                 ),
               );
@@ -365,7 +431,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     final bookings = vm.bookings;
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
       children: [
         const Text(
           'Your Bookings',
@@ -401,29 +467,38 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             (booking) => Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: GestureDetector(
-                onTap: () => vm.openDetails(booking.car),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  widget.onOpenDigitalKey(booking.car);
+                },
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: CarviaColors.surface,
                     borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: CarviaColors.hairlineLight,
+                      width: 0.5,
+                    ),
                     boxShadow: CarviaTheme.cardShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         child: Container(
-                          height: 145,
+                          height: 155,
                           width: double.infinity,
-                          color: CarviaColors.studioBg,
+                          decoration: const BoxDecoration(
+                            gradient: CarviaTheme.cardSpotlight,
+                          ),
                           child: CarDriveIn(
                             assetPath: booking.car.imageAsset,
                             fit: BoxFit.contain,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 18,
-                              vertical: 14,
+                              vertical: 16,
                             ),
                             duration: const Duration(milliseconds: 800),
                           ),
@@ -458,19 +533,36 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
-                              vertical: 6,
+                              vertical: 7,
                             ),
                             decoration: BoxDecoration(
                               color: CarviaColors.ink,
                               borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Text(
-                              'Confirmed',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                              border: Border.all(
+                                color: CarviaColors.champagne.withValues(
+                                  alpha: 0.45,
+                                ),
+                                width: 0.6,
                               ),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.key_rounded,
+                                  size: 13,
+                                  color: CarviaColors.champagneLight,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Digital Key',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -488,7 +580,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget _buildProfileBody(CarRentalViewModel vm) {
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 108),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
       children: [
         const Text(
           'Profile',
@@ -503,24 +595,32 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: CarviaColors.surface,
+            color: CarviaColors.obsidian,
             borderRadius: BorderRadius.circular(24),
-            boxShadow: CarviaTheme.cardShadow,
+            border: Border.all(
+              color: CarviaColors.champagne.withValues(alpha: 0.35),
+              width: 0.8,
+            ),
+            boxShadow: CarviaTheme.navShadow,
           ),
           child: Row(
             children: [
               Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(
-                  color: CarviaColors.ink,
+                decoration: BoxDecoration(
+                  color: CarviaColors.obsidianCard,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: CarviaColors.champagne.withValues(alpha: 0.55),
+                    width: 1,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: const Text(
                   'IK',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: CarviaColors.champagneLight,
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
                   ),
@@ -534,17 +634,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     Text(
                       'Irtaza Khalid',
                       style: TextStyle(
-                        color: CarviaColors.ink,
+                        color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Carvia Black Member',
+                      'CARVIA BLACK · VIP MEMBER',
                       style: TextStyle(
-                        color: CarviaColors.muted,
-                        fontSize: 12.5,
+                        color: CarviaColors.champagne,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
                       ),
                     ),
                   ],
@@ -561,6 +663,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             decoration: BoxDecoration(
               color: CarviaColors.surface,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: CarviaColors.hairlineLight,
+                width: 0.5,
+              ),
               boxShadow: CarviaTheme.cardShadow,
             ),
             child: const Row(
@@ -612,7 +718,7 @@ class _DropdownFilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: CarviaColors.surface,
           borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: CarviaColors.chipBorder),
+          border: Border.all(color: CarviaColors.hairlineLight, width: 0.75),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -665,41 +771,86 @@ class _CarShowcaseCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: CarviaColors.surface,
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: CarviaColors.hairlineLight, width: 0.5),
           boxShadow: CarviaTheme.cardShadow,
         ),
         child: Column(
           children: [
-            // Inner Studio Image Box (#F4F4F6)
+            // Inner Spotlight Studio Box
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: Container(
-                height: 190,
+                height: 196,
                 width: double.infinity,
-                color: CarviaColors.studioBg,
+                decoration: const BoxDecoration(
+                  gradient: CarviaTheme.cardSpotlight,
+                ),
                 child: Stack(
                   children: [
-                    Positioned.fill(
-                      child: CarDriveIn(
-                        assetPath: car.imageAsset,
-                        fit: BoxFit.contain,
-                        padding: const EdgeInsets.fromLTRB(18, 36, 18, 12),
-                        delay: driveDelay,
-                        duration: const Duration(milliseconds: 950),
-                        slideDistance: 0.65,
+                    // Subtle ghosted watermark inside card
+                    Positioned(
+                      top: 22,
+                      left: 12,
+                      right: 12,
+                      child: IgnorePointer(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            car.watermark,
+                            style: TextStyle(
+                              color: CarviaColors.ink.withValues(alpha: 0.035),
+                              fontSize: 64,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 6,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    // Top-left distance indicator
+
+                    // Hero-wrapped transparent car with drive-in entrance
+                    Positioned.fill(
+                      child: Hero(
+                        tag: 'car-hero-${car.id}',
+                        flightShuttleBuilder:
+                            (
+                              flightContext,
+                              animation,
+                              flightDirection,
+                              fromHeroContext,
+                              toHeroContext,
+                            ) {
+                              return Material(
+                                color: Colors.transparent,
+                                child: Image.asset(
+                                  car.imageAsset,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
+                                ),
+                              );
+                            },
+                        child: CarDriveIn(
+                          assetPath: car.imageAsset,
+                          fit: BoxFit.contain,
+                          padding: const EdgeInsets.fromLTRB(18, 38, 18, 12),
+                          delay: driveDelay,
+                          duration: const Duration(milliseconds: 920),
+                          slideDistance: 0.65,
+                        ),
+                      ),
+                    ),
+
+                    // Top-left Frosted Glass Distance Pill
                     Positioned(
                       left: 12,
                       top: 12,
-                      child: Container(
+                      child: FrostedGlass(
+                        borderRadius: BorderRadius.circular(14),
+                        blurSigma: 12,
+                        color: const Color(0xCCFFFFFF),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.86),
-                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -707,13 +858,13 @@ class _CarShowcaseCard extends StatelessWidget {
                             const Icon(
                               Icons.directions_walk_rounded,
                               size: 14,
-                              color: Color(0xFF555555),
+                              color: Color(0xFF444444),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               car.distance,
                               style: const TextStyle(
-                                color: Color(0xFF555555),
+                                color: Color(0xFF444444),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -722,33 +873,35 @@ class _CarShowcaseCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Top-right favorite circle button
+
+                    // Top-right Frosted Glass Favorite Button
                     Positioned(
                       right: 12,
                       top: 12,
                       child: GestureDetector(
                         onTap: onFavorite,
-                        child: Container(
+                        child: FrostedGlass(
                           width: 36,
                           height: 36,
-                          decoration: const BoxDecoration(
-                            color: CarviaColors.surface,
-                            shape: BoxShape.circle,
-                            boxShadow: CarviaTheme.subtleButtonShadow,
-                          ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            transitionBuilder: (child, anim) =>
-                                ScaleTransition(scale: anim, child: child),
-                            child: Icon(
-                              isFavorite
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                              key: ValueKey(isFavorite),
-                              size: 18,
-                              color: isFavorite
-                                  ? CarviaColors.heartActive
-                                  : CarviaColors.subtle,
+                          borderRadius: BorderRadius.circular(18),
+                          blurSigma: 12,
+                          color: const Color(0xD9FFFFFF),
+                          boxShadow: CarviaTheme.subtleButtonShadow,
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              transitionBuilder: (child, anim) =>
+                                  ScaleTransition(scale: anim, child: child),
+                              child: Icon(
+                                isFavorite
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                key: ValueKey(isFavorite),
+                                size: 18,
+                                color: isFavorite
+                                    ? CarviaColors.heartActive
+                                    : CarviaColors.subtle,
+                              ),
                             ),
                           ),
                         ),
@@ -765,16 +918,15 @@ class _CarShowcaseCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 children: [
-                  // Minimalist monochrome host avatar
                   Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE7E7EA),
+                      color: const Color(0xFFEAE8E4),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: CarviaColors.border,
-                        width: 1,
+                        color: CarviaColors.champagne.withValues(alpha: 0.35),
+                        width: 0.8,
                       ),
                     ),
                     alignment: Alignment.center,
@@ -805,42 +957,59 @@ class _CarShowcaseCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        TweenAnimationBuilder<int>(
-                          tween: IntTween(
-                            begin: car.numericPriceFor(period),
-                            end: car.numericPriceFor(period),
-                          ),
-                          duration: const Duration(milliseconds: 280),
-                          builder: (context, value, _) {
-                            return RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '\$$value',
-                                    style: const TextStyle(
-                                      color: CarviaColors.ink,
-                                      fontSize: 18.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.4,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text: ' ${car.periodSuffix(period)}',
-                                    style: const TextStyle(
-                                      color: CarviaColors.subtle,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ],
+                        // Odometer rolling price + animated period suffix
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            TweenAnimationBuilder<int>(
+                              tween: IntTween(
+                                begin: car.numericPriceFor(period),
+                                end: car.numericPriceFor(period),
                               ),
-                            );
-                          },
+                              duration: const Duration(milliseconds: 360),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, value, _) {
+                                return Text(
+                                  '\$$value',
+                                  style: const TextStyle(
+                                    color: CarviaColors.ink,
+                                    fontSize: 18.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.4,
+                                  ),
+                                );
+                              },
+                            ),
+                            const SizedBox(width: 3),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              transitionBuilder: (child, anim) =>
+                                  FadeTransition(
+                                    opacity: anim,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0, 0.35),
+                                        end: Offset.zero,
+                                      ).animate(anim),
+                                      child: child,
+                                    ),
+                                  ),
+                              child: Text(
+                                car.periodSuffix(period),
+                                key: ValueKey(period),
+                                style: const TextStyle(
+                                  color: CarviaColors.subtle,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  // Circular #111111 diagonal arrow CTA
                   Container(
                     width: 44,
                     height: 44,
@@ -886,6 +1055,7 @@ class _EmptyStateCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: CarviaColors.surface,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: CarviaColors.hairlineLight, width: 0.5),
         boxShadow: CarviaTheme.cardShadow,
       ),
       child: Column(

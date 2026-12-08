@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../theme/carvia_theme.dart';
 import '../widgets/car_drive_in.dart';
+import '../widgets/masked_text_reveal.dart';
 
 class HeroScreen extends StatefulWidget {
   const HeroScreen({super.key, required this.onBrowse});
@@ -19,7 +20,7 @@ class _HeroScreenState extends State<HeroScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _introController = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1250),
+    duration: const Duration(milliseconds: 1350),
   )..forward();
 
   double _sliderProgress = 0.0;
@@ -32,106 +33,191 @@ class _HeroScreenState extends State<HeroScreen>
 
   @override
   Widget build(BuildContext context) {
-    final titleFade = CurvedAnimation(
+    final eyebrowReveal = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+      curve: const Interval(0.0, 0.35, curve: Curves.easeOutExpo),
     );
-    final subtitleFade = CurvedAnimation(
+    final line1Reveal = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.12, 0.58, curve: Curves.easeOut),
+      curve: const Interval(0.06, 0.48, curve: Curves.easeOutExpo),
+    );
+    final line2Reveal = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.14, 0.56, curve: Curves.easeOutExpo),
+    );
+    final subtitleReveal = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.24, 0.66, curve: Curves.easeOutCubic),
+    );
+    final watermarkFade = CurvedAnimation(
+      parent: _introController,
+      curve: const Interval(0.15, 0.78, curve: Curves.easeOut),
     );
     final buttonExpand = CurvedAnimation(
       parent: _introController,
-      curve: const Interval(0.28, 0.95, curve: Curves.easeOutExpo),
+      curve: const Interval(0.30, 0.96, curve: Curves.easeOutExpo),
     );
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
     return Scaffold(
-      backgroundColor: CarviaColors.canvas,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Top Luxury Display Headline
-              FadeTransition(
-                opacity: titleFade,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.18),
-                    end: Offset.zero,
-                  ).animate(titleFade),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: CarviaTheme.showroomSpotlight,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Subtle Champagne Gold Collection Eyebrow
+                MaskedTextReveal(
+                  animation: eyebrowReveal,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: CarviaColors.champagne,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Flexible(
+                        child: Text(
+                          'CARVIA · PRIVATE COLLECTION',
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: CarviaColors.champagne,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Staggered Masked Editorial Headline Reveal
+                MaskedTextReveal(
+                  animation: line1Reveal,
                   child: const Text(
-                    'Drive Your\nDream Car',
+                    'Drive Your',
                     style: TextStyle(
                       color: CarviaColors.ink,
-                      fontSize: 38,
+                      fontSize: 40,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -1.3,
-                      height: 1.06,
+                      letterSpacing: -1.4,
+                      height: 1.05,
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              FadeTransition(
-                opacity: subtitleFade,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.2),
-                    end: Offset.zero,
-                  ).animate(subtitleFade),
+                MaskedTextReveal(
+                  animation: line2Reveal,
+                  child: const Text(
+                    'Dream Car',
+                    style: TextStyle(
+                      color: CarviaColors.ink,
+                      fontSize: 40,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.4,
+                      height: 1.08,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MaskedTextReveal(
+                  animation: subtitleReveal,
                   child: const Text(
                     'Rent luxury vehicles effortlessly without\nstress and hassle.',
                     style: TextStyle(
                       color: CarviaColors.muted,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w400,
-                      height: 1.45,
+                      height: 1.48,
                     ),
                   ),
                 ),
-              ),
 
-              // Center Transparent Car Cutout driving in cleanly from the right
-              Expanded(
-                child: Center(
-                  child: OverflowBox(
-                    maxWidth: MediaQuery.sizeOf(context).width * 1.18,
-                    child: SizedBox(
-                      width: MediaQuery.sizeOf(context).width * 1.08,
-                      child: CarDriveIn(
-                        assetPath: 'assets/images/hero_maybach.png',
-                        fit: BoxFit.contain,
-                        delay: const Duration(milliseconds: 120),
-                        duration: const Duration(milliseconds: 1150),
-                        slideDistance: 1.15,
-                        dragProgress: _sliderProgress,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 16,
+                // Showroom Stage: Ghosted Editorial Watermark + Transparent Car Glide-In
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Giant ultra-subtle editorial watermark behind the car
+                      Positioned(
+                        top: 28,
+                        left: -22,
+                        right: -22,
+                        child: FadeTransition(
+                          opacity: watermarkFade,
+                          child: Transform.translate(
+                            offset: Offset(-_sliderProgress * 18, 0),
+                            child: IgnorePointer(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'MAYBACH',
+                                  style: TextStyle(
+                                    color: CarviaColors.ink.withValues(
+                                      alpha: 0.045,
+                                    ),
+                                    fontSize: 116,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 8,
+                                    height: 1.0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+
+                      // Transparent Maybach driving in smoothly from the right
+                      OverflowBox(
+                        maxWidth: screenWidth * 1.18,
+                        child: SizedBox(
+                          width: screenWidth * 1.08,
+                          child: CarDriveIn(
+                            assetPath: 'assets/images/hero_maybach.png',
+                            fit: BoxFit.contain,
+                            delay: const Duration(milliseconds: 120),
+                            duration: const Duration(milliseconds: 1180),
+                            slideDistance: 1.15,
+                            dragProgress: _sliderProgress,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
 
-              // Bottom Expanding Slide-to-Start Pill
-              AnimatedBuilder(
-                animation: buttonExpand,
-                builder: (context, _) {
-                  return _SlideToStartPill(
-                    label: 'Explore luxury cars',
-                    expandProgress: buttonExpand.value,
-                    onProgressChanged: (progress) {
-                      setState(() => _sliderProgress = progress);
-                    },
-                    onComplete: widget.onBrowse,
-                  );
-                },
-              ),
-            ],
+                // Morphing Slide-to-Unlock Pill with Haptic Drag Ticks
+                AnimatedBuilder(
+                  animation: buttonExpand,
+                  builder: (context, _) {
+                    return _SlideToStartPill(
+                      label: 'Explore luxury cars',
+                      expandProgress: buttonExpand.value,
+                      onProgressChanged: (progress) {
+                        setState(() => _sliderProgress = progress);
+                      },
+                      onComplete: widget.onBrowse,
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -164,6 +250,7 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
   )..repeat();
 
   double _drag = 0.0;
+  int _lastHapticStep = 0;
   bool _completed = false;
 
   @override
@@ -174,13 +261,13 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
 
   void _complete() {
     if (_completed) return;
-    HapticFeedback.mediumImpact();
+    HapticFeedback.heavyImpact();
     setState(() {
       _completed = true;
       _drag = 1.0;
     });
     widget.onProgressChanged(1.0);
-    Future<void>.delayed(const Duration(milliseconds: 180), widget.onComplete);
+    Future<void>.delayed(const Duration(milliseconds: 190), widget.onComplete);
   }
 
   @override
@@ -202,7 +289,6 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
               ) ??
               fullWidth;
 
-          // Fade label & chevrons in smoothly once the pill has expanded past 55%
           final contentReveal = ((widget.expandProgress - 0.5) / 0.5).clamp(
             0.0,
             1.0,
@@ -224,6 +310,12 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                   0.0,
                   1.0,
                 );
+                // Tactile haptic ticks at 25%, 50%, 75% drag milestones
+                final step = (next * 4).floor();
+                if (step != _lastHapticStep && step > 0 && step < 4) {
+                  _lastHapticStep = step;
+                  HapticFeedback.selectionClick();
+                }
                 setState(() => _drag = next);
                 widget.onProgressChanged(next);
               },
@@ -232,6 +324,7 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                 if (_drag > 0.55) {
                   _complete();
                 } else {
+                  _lastHapticStep = 0;
                   setState(() => _drag = 0.0);
                   widget.onProgressChanged(0.0);
                 }
@@ -244,6 +337,10 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                   decoration: BoxDecoration(
                     color: CarviaColors.ink,
                     borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: CarviaColors.hairlineDark,
+                      width: 0.5,
+                    ),
                     boxShadow: CarviaTheme.navShadow,
                   ),
                   child: OverflowBox(
@@ -276,7 +373,7 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                             ),
                           ),
 
-                          // Shimmering triple chevrons >>> on the right
+                          // Shimmering champagne-tinted triple chevrons >>>
                           Positioned(
                             right: 20,
                             child: Opacity(
@@ -295,20 +392,20 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                                           (_chevronController.value -
                                               index * 0.22) %
                                           1.0;
-                                      final alpha =
-                                          0.25 +
-                                          0.65 *
-                                              (phase < 0.5
-                                                  ? phase * 2
-                                                  : (1 - phase) * 2);
+                                      final intensity = phase < 0.5
+                                          ? phase * 2
+                                          : (1 - phase) * 2;
+                                      final color = Color.lerp(
+                                        Colors.white.withValues(alpha: 0.25),
+                                        CarviaColors.champagneLight,
+                                        intensity,
+                                      )!;
                                       return Padding(
                                         padding: const EdgeInsets.only(left: 1),
                                         child: Icon(
                                           Icons.chevron_right_rounded,
                                           size: 17,
-                                          color: Colors.white.withValues(
-                                            alpha: alpha,
-                                          ),
+                                          color: color,
                                         ),
                                       );
                                     }),
@@ -318,7 +415,7 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                             ),
                           ),
 
-                          // Draggable circular thumb
+                          // Draggable circular thumb with subtle champagne rim
                           AnimatedPositioned(
                             duration: _completed
                                 ? const Duration(milliseconds: 160)
@@ -330,9 +427,15 @@ class _SlideToStartPillState extends State<_SlideToStartPill>
                             child: Container(
                               width: knobSize,
                               height: knobSize,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: CarviaColors.inkAccent,
                                 shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: CarviaColors.champagne.withValues(
+                                    alpha: 0.35 + _drag * 0.45,
+                                  ),
+                                  width: 0.8,
+                                ),
                               ),
                               child: const Icon(
                                 Icons.chevron_right_rounded,
