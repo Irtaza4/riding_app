@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../models/rental_car.dart';
 import '../../theme/carvia_theme.dart';
-import '../widgets/car_drive_in.dart';
+import '../widgets/frosted_surface.dart';
 
 class CarDetailsScreen extends StatefulWidget {
   const CarDetailsScreen({
@@ -30,16 +30,27 @@ class CarDetailsScreen extends StatefulWidget {
 class _CarDetailsScreenState extends State<CarDetailsScreen>
     with SingleTickerProviderStateMixin {
   late final PageController _pageController = PageController();
+  late final ScrollController _scrollController = ScrollController();
   late final AnimationController _specsController = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: const Duration(milliseconds: 850),
   )..forward();
 
   int _currentSlide = 0;
+  double _scrollOffset = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(() {
+      setState(() => _scrollOffset = _scrollController.offset);
+    });
+  }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _scrollController.dispose();
     _specsController.dispose();
     super.dispose();
   }
@@ -48,6 +59,8 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
   Widget build(BuildContext context) {
     final car = widget.car;
     final period = widget.period;
+    final parallaxWatermark = (_scrollOffset * 0.28).clamp(-26.0, 40.0);
+    final parallaxCar = (_scrollOffset * 0.12).clamp(-14.0, 20.0);
 
     return Scaffold(
       backgroundColor: CarviaColors.canvas,
@@ -56,49 +69,106 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
           children: [
             Expanded(
               child: ListView(
+                controller: _scrollController,
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 children: [
-                  // Top Hero Image Card (#FFFFFF, borderRadius 24)
+                  // Top Hero Showroom Stage with Scroll Parallax & Ghosted Watermark
                   Container(
-                    height: 268,
+                    height: 274,
                     decoration: BoxDecoration(
-                      color: CarviaColors.surface,
+                      gradient: CarviaTheme.cardSpotlight,
                       borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: CarviaColors.hairlineLight,
+                        width: 0.5,
+                      ),
                       boxShadow: CarviaTheme.cardShadow,
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Stack(
                       children: [
-                        // Swipeable 3-angle studio carousel
+                        // Giant ghosted model watermark with parallax offset
+                        Positioned(
+                          top: 28 + parallaxWatermark,
+                          left: 14,
+                          right: 14,
+                          child: IgnorePointer(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                car.watermark,
+                                style: TextStyle(
+                                  color: CarviaColors.ink.withValues(
+                                    alpha: 0.045,
+                                  ),
+                                  fontSize: 82,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 7,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Swipeable 3-angle studio carousel with Hero car flight
                         Positioned.fill(
-                          child: PageView(
-                            controller: _pageController,
-                            onPageChanged: (index) {
-                              HapticFeedback.selectionClick();
-                              setState(() => _currentSlide = index);
-                            },
-                            children: [
-                              // Slide 1: Full studio 3/4 view with car drive-in entrance
-                              Container(
-                                color: CarviaColors.studioBg,
-                                child: CarDriveIn(
-                                  assetPath: car.imageAsset,
-                                  fit: BoxFit.contain,
+                          child: Transform.translate(
+                            offset: Offset(0, -parallaxCar),
+                            child: PageView(
+                              controller: _pageController,
+                              onPageChanged: (index) {
+                                HapticFeedback.selectionClick();
+                                setState(() => _currentSlide = index);
+                              },
+                              children: [
+                                // Slide 1: Hero landing stage + soft tire ground shadow
+                                Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     18,
                                     44,
                                     18,
                                     28,
                                   ),
-                                  duration: const Duration(milliseconds: 950),
-                                  slideDistance: 0.78,
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      Positioned(
+                                        left: 24,
+                                        right: 24,
+                                        bottom: 4,
+                                        child: Container(
+                                          height: 18,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              100,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.16,
+                                                ),
+                                                blurRadius: 22,
+                                                spreadRadius: 2,
+                                                offset: const Offset(0, 4),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Hero(
+                                        tag: 'car-hero-${car.id}',
+                                        child: Image.asset(
+                                          car.imageAsset,
+                                          fit: BoxFit.contain,
+                                          filterQuality: FilterQuality.high,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              // Slide 2: Dramatic front fascia & wheel detail zoom
-                              Container(
-                                color: CarviaColors.studioBg,
-                                child: ClipRect(
+                                // Slide 2: Dramatic front fascia & wheel detail zoom
+                                ClipRect(
                                   child: Padding(
                                     padding: const EdgeInsets.fromLTRB(
                                       18,
@@ -117,11 +187,8 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                                     ),
                                   ),
                                 ),
-                              ),
-                              // Slide 3: Rear quarter & silhouette highlight
-                              Container(
-                                color: CarviaColors.studioBg,
-                                child: ClipRect(
+                                // Slide 3: Rear quarter & silhouette highlight
+                                ClipRect(
                                   child: Padding(
                                     padding: const EdgeInsets.fromLTRB(
                                       18,
@@ -140,26 +207,41 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
 
-                        // Top-left Back Circle Button
+                        // Top-left Frosted Glass Back Button
                         Positioned(
                           left: 14,
                           top: 14,
-                          child: _OverlayCircleButton(
-                            icon: Icons.chevron_left_rounded,
-                            iconSize: 22,
+                          child: GestureDetector(
                             onTap: () {
                               HapticFeedback.selectionClick();
                               widget.onBack();
                             },
+                            child: const FrostedGlass(
+                              width: 40,
+                              height: 40,
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(20),
+                              ),
+                              blurSigma: 14,
+                              color: Color(0xD9FFFFFF),
+                              boxShadow: CarviaTheme.subtleButtonShadow,
+                              child: Center(
+                                child: Icon(
+                                  Icons.chevron_left_rounded,
+                                  size: 22,
+                                  color: CarviaColors.ink,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
 
-                        // Top-right Favorite Circle Button
+                        // Top-right Frosted Glass Favorite Button
                         Positioned(
                           right: 14,
                           top: 14,
@@ -168,34 +250,40 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                               HapticFeedback.lightImpact();
                               widget.onFavorite();
                             },
-                            child: Container(
+                            child: FrostedGlass(
                               width: 40,
                               height: 40,
-                              decoration: const BoxDecoration(
-                                color: CarviaColors.surface,
-                                shape: BoxShape.circle,
-                                boxShadow: CarviaTheme.subtleButtonShadow,
+                              borderRadius: const BorderRadius.all(
+                                Radius.circular(20),
                               ),
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 200),
-                                transitionBuilder: (child, anim) =>
-                                    ScaleTransition(scale: anim, child: child),
-                                child: Icon(
-                                  widget.isFavorite
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  key: ValueKey(widget.isFavorite),
-                                  size: 19,
-                                  color: widget.isFavorite
-                                      ? CarviaColors.heartActive
-                                      : CarviaColors.ink,
+                              blurSigma: 14,
+                              color: const Color(0xD9FFFFFF),
+                              boxShadow: CarviaTheme.subtleButtonShadow,
+                              child: Center(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  transitionBuilder: (child, anim) =>
+                                      ScaleTransition(
+                                        scale: anim,
+                                        child: child,
+                                      ),
+                                  child: Icon(
+                                    widget.isFavorite
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    key: ValueKey(widget.isFavorite),
+                                    size: 19,
+                                    color: widget.isFavorite
+                                        ? CarviaColors.heartActive
+                                        : CarviaColors.ink,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
 
-                        // Bottom-center Carousel Indicator (black pill + grey dots)
+                        // Bottom-center Carousel Indicator
                         Positioned(
                           bottom: 14,
                           left: 0,
@@ -210,12 +298,12 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                                 margin: const EdgeInsets.symmetric(
                                   horizontal: 3,
                                 ),
-                                width: active ? 18 : 5,
+                                width: active ? 20 : 5,
                                 height: 4.5,
                                 decoration: BoxDecoration(
                                   color: active
                                       ? CarviaColors.ink
-                                      : const Color(0xFFD0D0D0),
+                                      : const Color(0xFFCCCCCC),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                               );
@@ -257,13 +345,17 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              car.available
-                                  ? 'Available now'
-                                  : 'Currently rented',
-                              style: const TextStyle(
-                                color: CarviaColors.muted,
-                                fontSize: 12.5,
+                            Flexible(
+                              child: Text(
+                                car.available
+                                    ? 'Available now'
+                                    : 'Currently rented',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: CarviaColors.muted,
+                                  fontSize: 12.5,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -322,14 +414,14 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
 
                   const SizedBox(height: 20),
 
-                  // 2x2 Specifications Grid with staggered spring entrance
+                  // 2x2 Specifications Grid with 60ms Stagger & Odometer Count-Up
                   GridView.count(
                     crossAxisCount: 2,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 1.24,
+                    childAspectRatio: 1.1,
                     children: [
                       _AnimatedSpecCard(
                         controller: _specsController,
@@ -340,24 +432,26 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                       ),
                       _AnimatedSpecCard(
                         controller: _specsController,
-                        intervalStart: 0.12,
+                        intervalStart: 0.08,
                         icon: Icons.local_gas_station_outlined,
                         label: 'Fuel type',
                         value: car.fuelType,
                       ),
                       _AnimatedSpecCard(
                         controller: _specsController,
-                        intervalStart: 0.24,
+                        intervalStart: 0.16,
                         icon: Icons.speed_rounded,
                         label: 'Top Speed',
-                        value: car.topSpeed,
+                        countTarget: car.topSpeedKmh,
+                        countSuffix: ' km/h',
                       ),
                       _AnimatedSpecCard(
                         controller: _specsController,
-                        intervalStart: 0.36,
+                        intervalStart: 0.24,
                         icon: Icons.event_seat_outlined,
                         label: 'Seats',
-                        value: '${car.seats} Seats',
+                        countTarget: car.seats,
+                        countSuffix: ' Seats',
                       ),
                     ],
                   ),
@@ -365,13 +459,13 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
               ),
             ),
 
-            // Sticky Bottom CTA Button (#111111, height 58, borderRadius 30)
+            // Sticky Bottom CTA Button (#111111 with champagne rim accent)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: _BookPillButton(
                 label: 'Book this ${car.ctaName}',
                 onTap: () {
-                  HapticFeedback.mediumImpact();
+                  HapticFeedback.heavyImpact();
                   widget.onBook();
                 },
               ),
@@ -389,14 +483,18 @@ class _AnimatedSpecCard extends StatelessWidget {
     required this.intervalStart,
     required this.icon,
     required this.label,
-    required this.value,
+    this.value,
+    this.countTarget,
+    this.countSuffix = '',
   });
 
   final AnimationController controller;
   final double intervalStart;
   final IconData icon;
   final String label;
-  final String value;
+  final String? value;
+  final int? countTarget;
+  final String countSuffix;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +502,7 @@ class _AnimatedSpecCard extends StatelessWidget {
       parent: controller,
       curve: Interval(
         intervalStart,
-        (intervalStart + 0.55).clamp(0.0, 1.0),
+        (intervalStart + 0.6).clamp(0.0, 1.0),
         curve: Curves.easeOutCubic,
       ),
     );
@@ -413,7 +511,7 @@ class _AnimatedSpecCard extends StatelessWidget {
       opacity: anim,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.14),
+          begin: const Offset(0, 0.18),
           end: Offset.zero,
         ).animate(anim),
         child: Container(
@@ -421,6 +519,7 @@ class _AnimatedSpecCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: CarviaColors.surface,
             borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: CarviaColors.hairlineLight, width: 0.5),
             boxShadow: CarviaTheme.cardShadow,
           ),
           child: Column(
@@ -436,7 +535,7 @@ class _AnimatedSpecCard extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 20,
-                  color: const Color(0xFF555555),
+                  color: const Color(0xFF444444),
                 ),
               ),
               const Spacer(),
@@ -449,47 +548,37 @@ class _AnimatedSpecCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: CarviaColors.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
+              if (countTarget != null)
+                AnimatedBuilder(
+                  animation: anim,
+                  builder: (context, _) {
+                    final current = (countTarget! * anim.value).round();
+                    return Text(
+                      '$current$countSuffix',
+                      style: const TextStyle(
+                        color: CarviaColors.ink,
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
+                      ),
+                    );
+                  },
+                )
+              else
+                Text(
+                  value ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: CarviaColors.ink,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _OverlayCircleButton extends StatelessWidget {
-  const _OverlayCircleButton({
-    required this.icon,
-    required this.onTap,
-    this.iconSize = 20,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final double iconSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: const BoxDecoration(
-          color: CarviaColors.surface,
-          shape: BoxShape.circle,
-          boxShadow: CarviaTheme.subtleButtonShadow,
-        ),
-        child: Icon(icon, size: iconSize, color: CarviaColors.ink),
       ),
     );
   }
@@ -527,6 +616,10 @@ class _BookPillButtonState extends State<_BookPillButton> {
           decoration: BoxDecoration(
             color: CarviaColors.ink,
             borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: CarviaColors.champagne.withValues(alpha: 0.3),
+              width: 0.6,
+            ),
             boxShadow: CarviaTheme.navShadow,
           ),
           child: Row(
@@ -545,13 +638,17 @@ class _BookPillButtonState extends State<_BookPillButton> {
               Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: CarviaColors.inkAccent,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: CarviaColors.champagne.withValues(alpha: 0.45),
+                    width: 0.7,
+                  ),
                 ),
                 child: const Icon(
                   Icons.north_east_rounded,
-                  color: Colors.white,
+                  color: CarviaColors.champagneLight,
                   size: 19,
                 ),
               ),
