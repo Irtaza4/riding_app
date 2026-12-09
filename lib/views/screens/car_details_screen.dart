@@ -1,9 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/rental_car.dart';
 import '../../theme/carvia_theme.dart';
-import '../widgets/frosted_surface.dart';
 
 class CarDetailsScreen extends StatefulWidget {
   const CarDetailsScreen({
@@ -212,74 +213,43 @@ class _CarDetailsScreenState extends State<CarDetailsScreen>
                           ),
                         ),
 
-                        // Top-left Frosted Glass Back Button
+                        // Top-left Liquid Glass Back Button
                         Positioned(
                           left: 14,
                           top: 14,
-                          child: GestureDetector(
-                            onTap: () {
+                          child: GlassIconButton(
+                            icon: const Icon(CupertinoIcons.chevron_back),
+                            size: 42,
+                            iconSize: 20,
+                            iconColor: CarviaColors.ink,
+                            useOwnLayer: true,
+                            onPressed: () {
                               HapticFeedback.selectionClick();
                               widget.onBack();
                             },
-                            child: const FrostedGlass(
-                              width: 40,
-                              height: 40,
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(20),
-                              ),
-                              blurSigma: 14,
-                              color: Color(0xD9FFFFFF),
-                              boxShadow: CarviaTheme.subtleButtonShadow,
-                              child: Center(
-                                child: Icon(
-                                  Icons.chevron_left_rounded,
-                                  size: 22,
-                                  color: CarviaColors.ink,
-                                ),
-                              ),
-                            ),
                           ),
                         ),
 
-                        // Top-right Frosted Glass Favorite Button
+                        // Top-right Liquid Glass Favorite Button
                         Positioned(
                           right: 14,
                           top: 14,
-                          child: GestureDetector(
-                            onTap: () {
+                          child: GlassIconButton(
+                            icon: Icon(
+                              widget.isFavorite
+                                  ? CupertinoIcons.heart_fill
+                                  : CupertinoIcons.heart,
+                            ),
+                            size: 42,
+                            iconSize: 20,
+                            iconColor: widget.isFavorite
+                                ? CarviaColors.heartActive
+                                : CarviaColors.ink,
+                            useOwnLayer: true,
+                            onPressed: () {
                               HapticFeedback.lightImpact();
                               widget.onFavorite();
                             },
-                            child: FrostedGlass(
-                              width: 40,
-                              height: 40,
-                              borderRadius: const BorderRadius.all(
-                                Radius.circular(20),
-                              ),
-                              blurSigma: 14,
-                              color: const Color(0xD9FFFFFF),
-                              boxShadow: CarviaTheme.subtleButtonShadow,
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 220),
-                                  transitionBuilder: (child, anim) =>
-                                      ScaleTransition(
-                                        scale: anim,
-                                        child: child,
-                                      ),
-                                  child: Icon(
-                                    widget.isFavorite
-                                        ? Icons.favorite_rounded
-                                        : Icons.favorite_border_rounded,
-                                    key: ValueKey(widget.isFavorite),
-                                    size: 19,
-                                    color: widget.isFavorite
-                                        ? CarviaColors.heartActive
-                                        : CarviaColors.ink,
-                                  ),
-                                ),
-                              ),
-                            ),
                           ),
                         ),
 

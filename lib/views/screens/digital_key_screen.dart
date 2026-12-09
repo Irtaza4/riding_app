@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/rental_car.dart';
 import '../../theme/carvia_theme.dart';
 import '../widgets/car_drive_in.dart';
-import '../widgets/frosted_surface.dart';
 
 class DigitalKeyScreen extends StatefulWidget {
   const DigitalKeyScreen({
@@ -132,26 +133,16 @@ class _DigitalKeyScreenState extends State<DigitalKeyScreen>
                 // Top Bar
                 Row(
                   children: [
-                    GestureDetector(
-                      onTap: () {
+                    GlassIconButton(
+                      icon: const Icon(CupertinoIcons.chevron_back),
+                      size: 44,
+                      iconSize: 20,
+                      iconColor: Colors.white,
+                      useOwnLayer: true,
+                      onPressed: () {
                         HapticFeedback.selectionClick();
                         widget.onClose();
                       },
-                      child: const FrostedGlass(
-                        width: 42,
-                        height: 42,
-                        borderRadius: BorderRadius.all(Radius.circular(21)),
-                        blurSigma: 12,
-                        color: Color(0x26FFFFFF),
-                        borderColor: CarviaColors.hairlineDark,
-                        child: Center(
-                          child: Icon(
-                            Icons.chevron_left_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(

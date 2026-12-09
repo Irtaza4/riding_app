@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../models/rental_car.dart';
 import '../../theme/carvia_theme.dart';
@@ -39,29 +41,20 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
 
-    return Scaffold(
-      backgroundColor: CarviaColors.canvas,
+    return GlassScaffold(
+      background: const ColoredBox(color: CarviaColors.canvas),
+      bottomBar: FloatingNavigation(
+        selected: vm.tab,
+        onSelect: vm.selectTab,
+      ),
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          children: [
-            switch (vm.tab) {
-              RentalTab.cars => _buildBrowseBody(vm, isSavedView: false),
-              RentalTab.saved => _buildBrowseBody(vm, isSavedView: true),
-              RentalTab.bookings => _buildBookingsBody(vm),
-              RentalTab.profile => _buildProfileBody(vm),
-            },
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 22,
-              child: FloatingNavigation(
-                selected: vm.tab,
-                onSelect: vm.selectTab,
-              ),
-            ),
-          ],
-        ),
+        child: switch (vm.tab) {
+          RentalTab.cars => _buildBrowseBody(vm, isSavedView: false),
+          RentalTab.saved => _buildBrowseBody(vm, isSavedView: true),
+          RentalTab.bookings => _buildBookingsBody(vm),
+          RentalTab.profile => _buildProfileBody(vm),
+        },
       ),
     );
   }
@@ -164,81 +157,34 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            GestureDetector(
-              onTap: () {
+            GlassIconButton(
+              icon: const Icon(CupertinoIcons.slider_horizontal_3),
+              size: 48,
+              iconSize: 20,
+              iconColor: CarviaColors.ink,
+              useOwnLayer: true,
+              onPressed: () {
                 HapticFeedback.selectionClick();
                 vm.toggleFilters();
               },
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: CarviaColors.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: CarviaColors.hairlineLight,
-                    width: 0.75,
-                  ),
-                  boxShadow: CarviaTheme.cardShadow,
-                ),
-                child: const Icon(
-                  Icons.tune_rounded,
-                  size: 20,
-                  color: CarviaColors.ink,
-                ),
-              ),
             ),
           ],
         ),
         const SizedBox(height: 14),
 
-        // 3 Equal-Width Duration Pill Tabs (Daily / Weekly / Monthly)
-        Row(
-          children: RentalPeriod.values.map((period) {
-            final active = vm.period == period;
-            final label = switch (period) {
-              RentalPeriod.daily => 'Daily',
-              RentalPeriod.weekly => 'Weekly',
-              RentalPeriod.monthly => 'Monthly',
-            };
-            return Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  right: period == RentalPeriod.monthly ? 0 : 8,
-                ),
-                child: GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    vm.selectPeriod(period);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: active ? CarviaColors.ink : CarviaColors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: active
-                            ? CarviaColors.champagne.withValues(alpha: 0.35)
-                            : CarviaColors.hairlineLight,
-                        width: 0.75,
-                      ),
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        color: active ? Colors.white : CarviaColors.muted,
-                        fontSize: 13,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
+        // Native iOS 27 Liquid Glass Segmented Control (Daily / Weekly / Monthly)
+        GlassSegmentedControl(
+          height: 42,
+          selectedIndex: vm.period.index,
+          onSegmentSelected: (index) {
+            HapticFeedback.selectionClick();
+            vm.selectPeriod(RentalPeriod.values[index]);
+          },
+          segments: const [
+            GlassSegment(label: 'Daily'),
+            GlassSegment(label: 'Weekly'),
+            GlassSegment(label: 'Monthly'),
+          ],
         ),
         const SizedBox(height: 12),
 
