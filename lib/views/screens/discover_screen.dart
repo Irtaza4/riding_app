@@ -78,72 +78,25 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isSavedView ? 'Saved Cars' : 'Available Cars',
-                    style: const TextStyle(
-                      color: CarviaColors.ink,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    isSavedView
-                        ? '${cars.length} favorite ${cars.length == 1 ? 'vehicle' : 'vehicles'} saved'
-                        : '56 vehicles available for rent',
-                    style: const TextStyle(
-                      color: CarviaColors.muted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (!isSavedView)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: CarviaColors.ink,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: CarviaColors.champagne.withValues(alpha: 0.5),
-                    width: 0.6,
-                  ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome_rounded,
-                      size: 12,
-                      color: CarviaColors.champagneLight,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'VIP',
-                      style: TextStyle(
-                        color: CarviaColors.champagneLight,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
+        Text(
+          isSavedView ? 'Saved Cars' : 'Available Cars',
+          style: const TextStyle(
+            color: CarviaColors.ink,
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.6,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          isSavedView
+              ? '${cars.length} favorite ${cars.length == 1 ? 'vehicle' : 'vehicles'} saved'
+              : '56 vehicles available for rent',
+          style: const TextStyle(
+            color: CarviaColors.muted,
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+          ),
         ),
         const SizedBox(height: 16),
 
