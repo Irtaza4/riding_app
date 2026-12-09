@@ -1,6 +1,6 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:riding_app/app.dart';
 
 void main() {
@@ -14,7 +14,12 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      await tester.pumpWidget(const CarviaApp());
+      await tester.pumpWidget(
+        LiquidGlassWidgets.wrap(
+          brightnessResolver: Theme.maybeBrightnessOf,
+          child: const CarviaApp(),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 1400));
 
       expect(find.text('Drive Your'), findsOneWidget);
