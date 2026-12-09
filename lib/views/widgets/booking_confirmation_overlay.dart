@@ -84,9 +84,11 @@ class _BookingConfirmationOverlayState extends State<BookingConfirmationOverlay>
                 curve: Curves.easeOutBack,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
                     decoration: BoxDecoration(
                       color: CarviaColors.surface,
                       borderRadius: BorderRadius.circular(28),
@@ -114,24 +116,9 @@ class _BookingConfirmationOverlayState extends State<BookingConfirmationOverlay>
                               child: Container(
                                 width: 62,
                                 height: 62,
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   color: CarviaColors.ink,
                                   shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: CarviaColors.champagne.withValues(
-                                      alpha: 0.65,
-                                    ),
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: CarviaColors.champagne.withValues(
-                                        alpha: 0.25 * checkDraw.value,
-                                      ),
-                                      blurRadius: 18,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
                                 ),
                                 child: CustomPaint(
                                   painter: _AnimatedCheckPainter(
@@ -185,7 +172,7 @@ class _BookingConfirmationOverlayState extends State<BookingConfirmationOverlay>
                                 Icon(
                                   Icons.key_rounded,
                                   size: 18,
-                                  color: CarviaColors.champagneLight,
+                                  color: Colors.white,
                                 ),
                                 SizedBox(width: 8),
                                 Flexible(
@@ -209,7 +196,8 @@ class _BookingConfirmationOverlayState extends State<BookingConfirmationOverlay>
                 ),
               ),
             ),
-          ],
+          ),
+        ],
         ),
       ),
     );
